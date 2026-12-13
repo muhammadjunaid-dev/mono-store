@@ -5,6 +5,9 @@ import cors from 'cors';
 import { rateLimit } from 'express-rate-limit';
 import { query } from './config/db.js';
 import authRoutes from './routes/auth.routes.js';
+import productRoutes from './routes/product.routes.js';
+import cartRoutes from './routes/cart.routes.js';
+import orderRoutes from './routes/order.routes.js';
 import { errorHandler } from './middleware/error.middleware.js';
 
 if (!process.env.JWT_SECRET) {
@@ -33,7 +36,7 @@ app.use(
     cors({
         origin: process.env.CLIENT_URL || false,
         credentials: true,
-        methods: ['GET', 'POST'],
+        methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
     })
 );
 
@@ -68,6 +71,9 @@ app.get('/api/v1/health', async (req, res) => {
 });
 
 app.use('/api/v1/auth', authLimiter, authRoutes);
+app.use('/api/v1', productRoutes);
+app.use('/api/v1/cart', cartRoutes);
+app.use('/api/v1/orders', orderRoutes);
 
 app.use((req, res) => {
     return res.status(404).json({ success: false, message: 'Not found' });
